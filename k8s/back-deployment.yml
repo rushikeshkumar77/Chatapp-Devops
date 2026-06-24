@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chatapp-backend
+  namespace: chat-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: chatapp-backend
+        image: rushikesh1992/chatapp-backend
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 5001
+        env:
+        - name: NODE_ENV
+          value: production
+
+        - name: PORT
+          value: "5001"
+
+        - name: MONGODB_URI
+          value: "mongodb://root:root@mongodb:27017/chatapp?authSource=admin"
+
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: chatapp-secrets
+              key: jwt 
+
+        - name: CLOUDINARY_CLOUD_NAME
+          valueFrom:
+            secretKeyRef:
+              name: cloudinary-secret
+              key: CLOUDINARY_CLOUD_NAME
+
+        - name: CLOUDINARY_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: cloudinary-secret
+              key: CLOUDINARY_API_KEY
+
+        - name: CLOUDINARY_API_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: cloudinary-secret
+              key: CLOUDINARY_API_SECRET

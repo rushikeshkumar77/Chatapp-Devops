@@ -41,10 +41,17 @@ export const sendMessage = async (req, res) => {
     const { id: receiverId } = req.params;
     const senderId = req.user._id;
 
+    console.log("IMAGE RECEIVED:", image?.substring?.(0, 50));
+
     let imageUrl;
+
     if (image) {
-      // Upload base64 image to cloudinary
+      console.log("Uploading image to Cloudinary...");
+
       const uploadResponse = await cloudinary.uploader.upload(image);
+
+      console.log("CLOUDINARY RESPONSE:", uploadResponse);
+
       imageUrl = uploadResponse.secure_url;
     }
 
@@ -56,6 +63,8 @@ export const sendMessage = async (req, res) => {
     });
 
     await newMessage.save();
+
+    console.log("MESSAGE SAVED:", JSON.stringify(newMessage, null, 2));
 
     const receiverSocketId = getReceiverSocketId(receiverId);
     if (receiverSocketId) {
